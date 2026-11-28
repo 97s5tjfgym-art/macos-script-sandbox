@@ -1,0 +1,28 @@
+name: macOS script check
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - name: Verify macOS and run a temporary Bash script
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = arm64
+          sw_vers
+          uname -m
+
+          script="$(mktemp)"
+          trap 'rm -f "$script"' EXIT
+          cat > "$script" <<'SCRIPT'
+          printf 'macOS Bash script OK\n'
+          SCRIPT
+          bash -n "$script"
+          bash "$script"
